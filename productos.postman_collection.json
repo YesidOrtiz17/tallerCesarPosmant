@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "Gestión de Productos",
+    "_postman_id": "1234-5678-91011-1213",
+    "description": "Colección de pruebas CRUD para productos con scripts automatizados",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Obtener Productos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": ["{{base_url}}"],
+          "path": ["productos"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", jsonData.length);",
+              "pm.test(\"La cantidad de productos fue actualizada\", function () {",
+              "    pm.expect(pm.collectionVariables.get(\"CANTIDAD_PRODUCTOS\")).to.eql(jsonData.length.toString());",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear Producto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Nuevo Producto\",\n  \"precio\": 15000,\n  \"stock\": 10\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos",
+          "host": ["{{base_url}}"],
+          "path": ["productos"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let cantidadActual = parseInt(pm.collectionVariables.get(\"CANTIDAD_PRODUCTOS\") || \"0\");",
+              "pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", cantidadActual + 1);",
+              "pm.test(\"Se actualizó la cantidad de productos al agregar\", function () {",
+              "    pm.expect(pm.collectionVariables.get(\"CANTIDAD_PRODUCTOS\")).to.eql((cantidadActual + 1).toString());",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actualizar Producto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto Actualizado\",\n  \"precio\": 25000,\n  \"stock\": 20\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/productos/1",
+          "host": ["{{base_url}}"],
+          "path": ["productos", "1"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "pm.test(\"La respuesta contiene un objeto producto\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"producto\");",
+              "    pm.expect(jsonData.producto).to.be.an(\"object\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliminar Producto",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/productos/1",
+          "host": ["{{base_url}}"],
+          "path": ["productos", "1"]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonData = pm.response.json();",
+              "pm.test(\"El producto fue eliminado\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"mensaje\", \"Producto Eliminado\");",
+              "});",
+              "",
+              "let cantidadActual = parseInt(pm.collectionVariables.get(\"CANTIDAD_PRODUCTOS\") || \"0\");",
+              "pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", cantidadActual - 1);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "CANTIDAD_PRODUCTOS",
+      "value": "0"
+    }
+  ]
+}
